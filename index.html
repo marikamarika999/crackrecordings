@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Crack Recordings</title>
+  <meta name="description" content="Crack Recordings — polska wytwórnia płytowa, część Śliska Music Group.">
+  <meta property="og:title" content="Crack Recordings">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
+  <style>
+:root {
+  --bg: #000;
+  --fg: #fff;
+  --mute: rgba(255, 255, 255, .56);
+  --faint: rgba(255, 255, 255, .14);
+  --soft: #1c1c1c;
+  --gut: clamp(16px, 3vw, 40px);
+  --head: 64px;
+  --foot: 52px;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  color-scheme: dark;
+}
+
+:root.light {
+  --bg: #fff;
+  --fg: #000;
+  --mute: rgba(0, 0, 0, .56);
+  --faint: rgba(0, 0, 0, .12);
+  --soft: #ececec;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font: 400 15px/1.5 'Archivo', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+img { display: block; max-width: 100%; }
+[hidden] { display: none !important; }
+::selection { background: var(--fg); color: var(--bg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+
+.display {
+  font-weight: 800;
+  font-variation-settings: 'wdth' 62;
+  line-height: .92;
+}
+
+.ul {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+  padding-bottom: 1px;
+  transition: background-size .3s var(--ease);
+}
+.ul:hover { background-size: 0 1px; background-position: 100% 100%; }
+
+.scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--faint) transparent;
+  padding-bottom: 40px;
+  mask-image: linear-gradient(#000 calc(100% - 40px), transparent);
+}
+
+.bg {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  transition: opacity .5s;
+}
+.bg video { width: 100%; height: 100%; object-fit: cover; }
+body:not([data-page="home"]) .bg { opacity: 0; visibility: hidden; }
+
+@media (max-width: 720px) and (orientation: portrait) and (pointer: coarse) {
+  .bg video {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100dvh;
+    height: 100dvw;
+    transform: translate(-50%, -50%) rotate(-90deg);
+  }
+}
+
+.shell {
+  position: relative;
+  height: 100svh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: var(--head) minmax(0, 1fr) var(--foot);
+}
+
+header, footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding: 0 var(--gut);
+}
+
+.logo img { height: 22px; width: auto; filter: invert(1); }
+.light .logo img { filter: none; }
+
+nav { display: flex; align-items: center; gap: clamp(16px, 2.6vw, 36px); font-weight: 500; }
+nav a { position: relative; padding: 6px 0; color: var(--mute); transition: color .2s; }
+nav a:hover, nav a[aria-current] { color: var(--fg); }
+nav a[aria-current]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: currentColor;
+}
+
+.theme { display: grid; place-items: center; width: 30px; height: 30px; color: var(--mute); }
+.theme:hover { color: var(--fg); }
+.theme svg { width: 18px; height: 18px; }
+
+footer { font-size: 13px; color: var(--mute); }
+footer a:hover { color: var(--fg); }
+.legal { display: flex; gap: 18px; }
+
+body[data-page="home"] header,
+body[data-page="home"] footer {
+  mix-blend-mode: difference;
+  --fg: #fff;
+  --mute: rgba(255, 255, 255, .7);
+}
+body[data-page="home"] .logo img { filter: invert(1); }
+
+main { min-height: 0; padding: 0 var(--gut); }
+
+.page { height: 100%; min-height: 0; padding: clamp(8px, 2vh, 20px) 0; animation: in .45s var(--ease) both; }
+.page.out { animation: out .18s forwards; }
+@keyframes in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes out { to { opacity: 0; } }
+
+.ph { position: relative; background: var(--soft); overflow: hidden; }
+.ph img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1); transition: filter .5s; }
+.ph.miss img { display: none; }
+.ph::after {
+  content: attr(data-ini);
+  position: absolute;
+  inset: 0;
+  display: none;
+  place-items: center;
+  font-size: clamp(40px, 6vw, 96px);
+  font-weight: 800;
+  font-variation-settings: 'wdth' 62;
+  color: var(--faint);
+}
+.ph.miss::after { display: grid; }
+
+.roster {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 64px);
+}
+
+.names { container-type: size; min-height: 0; overflow: hidden; }
+.names ol { list-style: none; height: 100%; display: flex; flex-direction: column; justify-content: space-between; }
+.names li { line-height: .9; white-space: nowrap; }
+.names a {
+  font-size: min(calc(100cqh / var(--n) * .92), 11cqw);
+  transition: opacity .25s, transform .35s var(--ease);
+}
+.names ol:hover a { opacity: .28; }
+.names ol a:hover, .names ol a:focus-visible { opacity: 1; transform: translateX(.12em); }
+
+.side { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+.sort { align-self: flex-end; display: flex; gap: 14px; font-size: 13px; }
+.sort button { padding: 2px 0; color: var(--mute); }
+.sort button[aria-pressed="true"] { color: var(--fg); box-shadow: 0 1px 0 currentColor; }
+.peek { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; font-size: 14px; font-weight: 600; }
+.peek .ph { flex: 1; }
+.peek:hover img { filter: none; }
+
+.detail {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 64px);
+}
+.detail > .ph { height: 100%; aspect-ratio: 3 / 4; max-width: 42vw; }
+.detail > .ph.zoom { cursor: zoom-in; }
+.detail > .ph.zoom:hover img { filter: none; }
+.detail.product > .ph { aspect-ratio: 1; background: none; }
+.detail.product > .ph img { object-fit: contain; filter: none; }
+
+.info { display: flex; flex-direction: column; min-height: 0; max-width: 640px; }
+.back { align-self: flex-start; margin-bottom: clamp(16px, 3vh, 32px); font-size: 14px; color: var(--mute); }
+.back:hover { color: var(--fg); }
+.info h1 { font-size: clamp(44px, 6.4vw, 104px); margin-bottom: clamp(14px, 2.4vh, 24px); overflow-wrap: anywhere; }
+.info h1.long { font-size: clamp(28px, 3.2vw, 52px); line-height: .98; }
+.links { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-bottom: clamp(18px, 3vh, 30px); font-size: 14px; font-weight: 500; }
+.text { flex: 1; min-height: 0; max-width: 62ch; font-size: 16px; line-height: 1.65; color: var(--mute); white-space: pre-line; }
+
+.buy { display: flex; align-items: center; gap: 20px; margin-bottom: clamp(18px, 3vh, 30px); }
+.price { font-size: 22px; font-weight: 600; }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  height: 42px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: var(--fg);
+  color: var(--bg);
+  font-size: 14px;
+  font-weight: 600;
+}
+.btn:disabled { background: none; color: var(--mute); box-shadow: inset 0 0 0 1px var(--faint); cursor: not-allowed; }
+
+.shop { display: flex; flex-direction: column; }
+.bar { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: clamp(14px, 3vh, 28px); }
+.cats { display: flex; flex-wrap: wrap; gap: 6px 22px; font-weight: 500; }
+.cats button { padding: 4px 0; color: var(--mute); }
+.cats button:hover, .cats button[aria-selected="true"] { color: var(--fg); }
+.cats button[aria-selected="true"] { box-shadow: 0 1px 0 currentColor; }
+.cats sup { margin-left: 3px; font-size: 10px; font-weight: 400; }
+.arrows { display: flex; gap: 6px; }
+.arrows button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--faint);
+}
+.arrows button:hover { background: var(--fg); color: var(--bg); }
+.arrows button:disabled { opacity: .3; pointer-events: none; }
+.arrows svg { width: 16px; height: 16px; }
+
+.shelf { flex: 1; min-height: 0; container-type: size; }
+.track {
+  --gap: clamp(16px, 2vw, 28px);
+  height: 100%;
+  display: flex;
+  gap: var(--gap);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.item {
+  flex: none;
+  width: min(calc((100cqw - 2 * var(--gap)) / 3), calc(100cqh - 96px));
+  min-width: 180px;
+  scroll-snap-align: start;
+}
+.item .ph { aspect-ratio: 1; padding: 5%; }
+.item .ph img { object-fit: contain; transition: filter .4s, transform .5s var(--ease); }
+.item:hover .ph img { filter: none; transform: scale(1.03); }
+.item h3 {
+  margin-top: 14px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.item p { display: flex; gap: 12px; margin-top: 6px; font-size: 14px; font-weight: 600; }
+.item p span { color: var(--mute); font-weight: 400; }
+
+.about {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: clamp(24px, 5vw, 80px);
+}
+.about aside { display: flex; flex-direction: column; gap: clamp(16px, 3vh, 28px); min-height: 0; }
+.about h1 { font-size: clamp(56px, 8.5vw, 148px); }
+.about aside .ph { flex: 1; }
+.about p { max-width: 58ch; margin-bottom: 1.1em; font-size: clamp(16px, 1.25vw, 18px); line-height: 1.65; }
+.about p:first-of-type { font-size: clamp(19px, 1.7vw, 24px); line-height: 1.4; font-weight: 500; }
+.about p a { background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 58ch; margin: 8px 0 28px; }
+.pair .ph { aspect-ratio: 4 / 3; }
+
+.contact {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(22px, 5vh, 44px);
+  text-align: center;
+}
+.mail { max-width: 100%; font-size: clamp(30px, 5.6vw, 104px); overflow-wrap: anywhere; transition: opacity .2s; }
+.mail:hover { opacity: .6; }
+.contact div { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 36px; font-weight: 500; }
+
+.docs {
+  display: grid;
+  grid-template-columns: minmax(200px, .6fr) minmax(0, 1.4fr);
+  gap: clamp(24px, 5vw, 80px);
+}
+.docs h1 { margin-bottom: 24px; font-size: clamp(44px, 5.6vw, 96px); }
+.docs ul.toc { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.docs .toc a { color: var(--mute); }
+.docs .toc a:hover, .docs .toc a[aria-current] { color: var(--fg); }
+.doc h2 { margin: 36px 0 10px; font-size: 18px; font-weight: 600; line-height: 1.3; }
+.doc h2:first-child { margin-top: 0; }
+.doc p, .doc li { max-width: 68ch; font-size: 15px; line-height: 1.7; color: var(--mute); }
+.doc p, .doc ul { margin-bottom: 12px; }
+.doc ul { padding-left: 1.2em; }
+.doc li { margin-bottom: 6px; }
+.doc strong { color: var(--fg); font-weight: 600; }
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: var(--gut);
+  background: var(--bg);
+  cursor: zoom-out;
+}
+.lightbox img { max-height: calc(100svh - 2 * var(--gut)); object-fit: contain; }
+
+.screamer { position: fixed; inset: 0; z-index: 100; background: #000; }
+.screamer video { width: 100%; height: 100%; object-fit: cover; }
+
+@media (max-width: 860px) {
+  :root { --head: 56px; --foot: 64px; }
+  .logo img { height: 17px; }
+  nav { gap: 14px; font-size: 14px; }
+  footer { flex-direction: column; justify-content: center; align-items: flex-start; gap: 4px; font-size: 12px; }
+
+  .roster { grid-template-columns: 1fr; }
+  .side { display: none; }
+  .names a { font-size: min(calc(100cqh / var(--n) * .92), 12.5cqw); }
+
+  .detail, .about, .docs { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); gap: 16px; }
+  .detail > .ph { width: min(44%, 200px); height: auto; max-width: none; }
+  .detail.product > .ph { width: min(52%, 240px); }
+  .back { margin-bottom: 12px; }
+  .info h1 { font-size: clamp(40px, 12vw, 72px); }
+  .info h1.long { font-size: clamp(24px, 7vw, 40px); }
+
+  .about aside .ph { display: none; }
+  .about h1 { font-size: clamp(48px, 15vw, 88px); }
+
+  .docs h1 { margin-bottom: 10px; font-size: clamp(36px, 11vw, 60px); }
+  .docs ul.toc { flex-direction: row; gap: 16px; font-size: 14px; }
+
+  .bar { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .arrows { display: none; }
+  .item { width: min(70vw, calc(100cqh - 96px)); }
+
+  .mail { font-size: 7.2vw; }
+}
+
+@media (max-width: 420px) {
+  nav { gap: 11px; font-size: 13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+  </style>
+  <style>
+    /* zdjęcie w tle zamiast filmu */
+    .bg img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    /* przezroczysty, rozmyty pasek pod stopką */
+    footer {
+      padding: 12px 16px;
+      background: rgba(0, 0, 0, .25);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+    }
+    html.light footer { background: rgba(255, 255, 255, .3); }
+
+    /* About: dwa kwadraty w środku, duże zdjęcie na dole */
+    .about .about-big { max-width: 600px; margin: 24px 0; }
+
+    /* Merch: przełącznik układu */
+    .view { display: flex; align-items: center; gap: 6px; }
+    .view button { font: inherit; color: inherit; background: none; border: 1px solid currentColor; padding: 4px 10px; cursor: pointer; opacity: .5; }
+    .view button[aria-pressed="true"] { opacity: 1; }
+
+    /* Merch: siatka */
+    .shop.grid .shelf { overflow-y: auto !important; min-height: 0; }
+    .shop.grid .track { --n: var(--cols, 3); display: flex !important; flex-wrap: wrap; justify-content: center; align-content: flex-start; align-items: flex-start; gap: 16px; width: 100% !important; height: auto !important; transform: none !important; }
+    .shop.grid .track > * { flex: 0 0 calc((100% - (var(--n) - 1) * 16px) / var(--n)) !important; width: calc((100% - (var(--n) - 1) * 16px) / var(--n)) !important; min-width: 0 !important; max-width: none !important; margin: 0 !important; }
+    .shop.grid .track img { max-width: 100%; }
+    .shop.grid .arrows { display: none; }
+    @media (max-width: 700px) {
+      .shop.grid .track { --n: min(var(--cols, 2), 2); }
+    }
+
+    /* podstrona artysty nigdy się nie wyświetla */
+    #artist { display: none !important; }
+
+    /* czytelny tekst w stopce */
+    footer { background: rgba(0, 0, 0, .75); }
+    footer, footer * { color: #fff !important; opacity: 1 !important; mix-blend-mode: normal !important; }
+    html.light footer { background: rgba(255, 255, 255, .85); }
+    html.light footer, html.light footer * { color: #000 !important; }
+  </style>
+  <script>try { if (localStorage.getItem('Crack-theme') === 'light') document.documentElement.classList.add('light'); } catch (e) {}</script>
+</head>
+<body data-page="home">
+  <div class="bg">
+    <img src="crackphoto.jpg" alt="">
+    <!-- ukryty, pusty element na wypadek, gdyby app.js się do niego odwoływał -->
+    <video muted playsinline style="display:none"></video>
+  </div>
+
+  <div class="shell">
+    <header>
+      <a class="logo" href="#/"><img src="logo.png" alt="Crack Recordings" width="1249" height="225"></a>
+      <nav>
+        <a href="#/about" data-nav="about">About</a>
+        <a href="#/artist" data-nav="artist">Artists</a>
+        <a href="#/merch" data-nav="merch">Merch</a>
+        <a href="#/contact" data-nav="contact">Contact</a>
+        <button class="theme" id="theme" aria-label="Motyw">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
+        </button>
+      </nav>
+    </header>
+
+    <main>
+      <section class="page" data-page="home"></section>
+
+      <section class="page about" data-page="about" hidden>
+        <aside>
+          <h1 class="display">About</h1>
+        </aside>
+        <div class="scroll">
+          <p>Crack Recordings - polska wytwórnia płytowa, która działa od maja 2026 oraz wchodzi w skład <a href="https://www.sliska.pl/smg/" target="_blank" rel="noopener">Śliska Music Group</a>. Powstała 13 maja 2026 roku z inicjatywy GAENOVEFY i Mariki Dupodajki, po odejściu z Juicy Music Group).</p>
+          <p>Label specjalizuje się w tworzeniu muzyki eksperymentalnej, jednak inne gatunki muzyczne są również mile widziane.</p>
+          <p>Po zerwaniu wielomiesięcznego kontraktu z SSM Label (obecnie Śliska Music Group), GAENOVEFA założyła wytwórnię z jej bliską wtedy przyjaciółką Suzie Dealdough o nazwie Dealdough Records, jednak po prawie roku artystki pokłóciły się, co skutkowało założeniem i przejściem do Crack Recordings, wraz z Mariką Dupodajką, która również działała pod skrzydłami Dealdough, oraz z większością artystek i producentów.</p>
+          <p>Wytwórnia cieszyła się ogromnym zainteresowaniem wśród początkujących jak i doświadczonych artystów, co wzmocniło jej pozycję na rynku muzycznym.</p>
+          <div class="ph about-big" data-about="2"><img alt=""></div>
+          <p>22 lipca 2026 roku Crack Recordings stało się własnością Śliska Music Group, gdzie w tym samym dniu GAENOVEFA przeniosła się do wytwórni <a href="https://sunopedia.fandom.com/pl/wiki/Rozkrok_/V/_Enterprises_LLC." target="_blank" rel="noopener">Rozkrok /V\ Enterprises LLC.</a>, a Marika Dupodajka odeszła od wytwórni pozostając na dzień dzisiejszy w wytwórni <a href="https://sunopedia.fandom.com/pl/wiki/Dzievucha_Records" target="_blank" rel="noopener">Dzievucha Records</a>, lecz obie artystki nadal prowadzą swoją współdzieloną wytwórnie i są właścicielkami labelu.</p>
+          <!-- usunięte zdjęcia: ukryte, na wypadek gdyby app.js się do nich odwoływał -->
+          <div class="ph" data-about="0" hidden><img alt=""></div>
+          <div class="ph" data-about="1" hidden><img alt=""></div>
+        </div>
+      </section>
+
+      <section class="page roster" data-page="artist" hidden>
+        <div class="names"><ol id="names"></ol></div>
+        <div class="side">
+          <div class="sort">
+            <button data-sort="default" aria-pressed="true">Roster</button>
+            <button data-sort="az" aria-pressed="false">A–Z</button>
+          </div>
+          <a class="peek" id="peek" href="#/artist">
+            <div class="ph"><img alt=""></div>
+            <span></span>
+          </a>
+        </div>
+      </section>
+
+      <section class="page detail" data-page="artist-detail" id="artist" hidden></section>
+
+      <section class="page shop" data-page="merch" hidden>
+        <div class="bar">
+          <div class="cats" id="cats" role="tablist"></div>
+          <div class="view" id="view" role="group" aria-label="Układ produktów">
+            <span>Siatka</span>
+            <button type="button" data-cols="2" aria-pressed="false">2</button>
+            <button type="button" data-cols="3" aria-pressed="true">3</button>
+            <button type="button" data-cols="4" aria-pressed="false">4</button>
+            <button type="button" data-cols="0" aria-pressed="false">Karuzela</button>
+          </div>
+          <div class="arrows">
+            <button id="prev" aria-label="Wstecz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 6l-6 6 6 6"/></svg></button>
+            <button id="next" aria-label="Dalej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 6l6 6-6 6"/></svg></button>
+          </div>
+        </div>
+        <div class="shelf"><div class="track" id="track"></div></div>
+      </section>
+
+      <section class="page detail product" data-page="merch-detail" id="product" hidden></section>
+
+      <section class="page contact" data-page="contact" hidden>
+        <a class="mail display" href="mailto:crackrecordings@buziaczek.pl">crackrecordings@buziaczek.pl</a>
+        <div>
+          <!-- ukryty, na wypadek gdyby app.js się do niego odwoływał -->
+          <button id="phone" style="display:none"></button>
+          <a class="ul" href="https://www.sliska.pl/smg/" target="_blank" rel="noopener">Śliska Music Group</a>
+        </div>
+      </section>
+
+      <section class="page docs" data-page="regulamin" hidden>
+        <aside>
+          <h1 class="display">Regulamin</h1>
+          <ul class="toc">
+          <li><a href="#/regulamin">Regulamin</a></li>
+          <li><a href="#/prywatnosc">Polityka prywatności</a></li>
+          <li><a href="#/cookies">Polityka cookies</a></li>
+          </ul>
+        </aside>
+        <div class="doc scroll">
+          <h2>§ 1. Postanowienia ogólne</h2>
+          <p>Niniejszy Regulamin określa zasady korzystania z serwisu internetowego dostępnego pod adresem crackrecordings.pl wraz z jego podstronami (dalej: „Serwis”). Serwis prowadzi Crack Recordings oraz SMG Entertainment Sp. z o.o., z siedzibą przy ul. Śliskiej 10 w Warszawie, NIP 3789021824 (dalej: „Usługodawca”).</p>
+          <p>Kontakt z Usługodawcą jest możliwy pod adresem e-mail: crackrecordings@buziaczek.pl.</p>
+          <p>Regulamin jest dostępny nieodpłatnie w Serwisie w formie umożliwiającej jego odczytanie, zapisanie i wydrukowanie. Regulamin stanowi regulamin świadczenia usług drogą elektroniczną w rozumieniu ustawy z dnia 18 lipca 2002 r. o świadczeniu usług drogą elektroniczną.</p>
+          <p>Korzystanie z Serwisu oznacza akceptację niniejszego Regulaminu.</p>
+          <h2>§ 2. Definicje</h2>
+          <ul><li><strong>Użytkownik</strong> – każda osoba korzystająca z Serwisu.</li><li><strong>Usługa</strong> – usługa świadczona drogą elektroniczną w ramach Serwisu, opisana w § 3.</li><li><strong>Formularz kontaktowy</strong> – funkcja Serwisu umożliwiająca przygotowanie wiadomości e-mail kierowanej do Usługodawcy.</li><li><strong>Demo</strong> – materiał muzyczny (w szczególności link do nagrania) przesłany Usługodawcy w celu zapoznania się z nim.</li></ul>
+          <h2>§ 3. Rodzaje i zakres usług</h2>
+          <p>W ramach Serwisu Usługodawca nieodpłatnie udostępnia:</p>
+          <ul><li>informacje o Crack Recordings i artystach współpracujących z grupą,</li><li>odnośniki do zewnętrznych serwisów (w szczególności Instagram oraz Wikipedia),</li><li>dane kontaktowe.</li></ul>
+          <p>Usługi są świadczone bezterminowo, a Użytkownik może z nich zrezygnować w dowolnym momencie, przestając korzystać z Serwisu.</p>
+          <h2>§ 4. Wymagania techniczne</h2>
+          <p>Do korzystania z Serwisu niezbędne są: urządzenie z dostępem do Internetu, aktualna przeglądarka internetowa z włączoną obsługą JavaScript oraz – w przypadku Formularza kontaktowego – skonfigurowany program pocztowy.</p>
+          <h2>§ 5. Zasady korzystania z Serwisu</h2>
+          <p>Użytkownik zobowiązuje się korzystać z Serwisu zgodnie z prawem, dobrymi obyczajami i Regulaminem. Zabronione jest w szczególności:</p>
+          <ul><li>dostarczanie treści bezprawnych, obraźliwych lub naruszających prawa osób trzecich,</li><li>podejmowanie działań zakłócających lub utrudniających działanie Serwisu,</li><li>wykorzystywanie Serwisu do rozsyłania niezamówionych informacji handlowych.</li></ul>
+          <h2>§ 6. Prawa autorskie i znaki</h2>
+          <p>Zawartość Serwisu, w tym teksty, grafiki, fotografie, logotypy i nazwa „Crack Recordings”, jest chroniona prawem autorskim oraz innymi przepisami o ochronie własności intelektualnej. Fotografie i nagrania artystów mogą należeć do artystów lub innych uprawnionych podmiotów.</p>
+          <p>Kopiowanie, rozpowszechnianie lub inne wykorzystywanie zawartości Serwisu wykraczające poza dozwolony użytek wymaga uprzedniej zgody Usługodawcy lub innego uprawnionego podmiotu.</p>
+          <h2>§ 7. Odpowiedzialność</h2>
+          <p>Usługodawca dokłada starań, aby Serwis działał prawidłowo i bez przerw, jednak nie ponosi odpowiedzialności za przerwy wynikające z przyczyn technicznych lub niezależnych od niego.</p>
+          <p>Usługodawca nie odpowiada za treści i działanie serwisów zewnętrznych, do których Serwis zawiera odnośniki. Korzystanie z nich podlega regulaminom i politykom ich operatorów.</p>
+          <h2>§ 8. Reklamacje</h2>
+          <p>Reklamacje dotyczące funkcjonowania Serwisu można zgłaszać na adres e-mail crackrecordings@buziaczek.pl. Zgłoszenie powinno zawierać dane kontaktowe zgłaszającego oraz opis problemu.</p>
+          <p>Usługodawca rozpatruje reklamacje w terminie 14 dni od dnia ich otrzymania i informuje zgłaszającego o rozstrzygnięciu drogą elektroniczną.</p>
+          <h2>§ 9. Ochrona danych osobowych</h2>
+          <p>Zasady przetwarzania danych osobowych opisuje Polityka prywatności, a zasady dotyczące plików cookies – Polityka cookies. Oba dokumenty są dostępne w Serwisie.</p>
+          <h2>§ 10. Zmiany Regulaminu</h2>
+          <p>Usługodawca może zmienić Regulamin z ważnych powodów, w szczególności w razie zmiany przepisów prawa lub zakresu usług. Zmieniony Regulamin obowiązuje od dnia opublikowania w Serwisie. Użytkownik, który nie akceptuje zmian, powinien zaprzestać korzystania z Serwisu.</p>
+          <h2>§ 11. Postanowienia końcowe</h2>
+          <p>W sprawach nieuregulowanych Regulaminem zastosowanie mają przepisy prawa polskiego, w szczególności Kodeksu cywilnego oraz ustawy o świadczeniu usług drogą elektroniczną. Postanowienia Regulaminu nie wyłączają ani nie ograniczają praw konsumentów wynikających z bezwzględnie obowiązujących przepisów.</p>
+        </div>
+      </section>
+
+      <section class="page docs" data-page="prywatnosc" hidden>
+        <aside>
+          <h1 class="display">Prywatność</h1>
+          <ul class="toc">
+          <li><a href="#/regulamin">Regulamin</a></li>
+          <li><a href="#/prywatnosc">Polityka prywatności</a></li>
+          <li><a href="#/cookies">Polityka cookies</a></li>
+          </ul>
+        </aside>
+        <div class="doc scroll">
+          <h2>1. Administrator danych</h2>
+          <p>Administratorem danych osobowych przetwarzanych w związku z korzystaniem z serwisu crackrecordings.pl jest Crack Recordings oraz SMG Entertainment Sp. z o.o., z siedzibą przy ul. Śliskiej 10 w Warszawie, NIP 3789021824 (dalej: „Administrator”).</p>
+          <p>W sprawach dotyczących danych osobowych możesz skontaktować się z Administratorem pod adresem e-mail: crackrecordings@buziaczek.pl.</p>
+          <h2>2. Jakie dane, w jakim celu i na jakiej podstawie przetwarzamy</h2>
+          <p><strong>Kontakt i korespondencja.</strong> Dane: imię, nazwisko, adres e-mail oraz treść wiadomości. Cel: udzielenie odpowiedzi na wiadomość i prowadzenie korespondencji. Podstawa: art. 6 ust. 1 lit. f RODO (prawnie uzasadniony interes Administratora polegający na komunikacji z osobami, które się z nim kontaktują) lub art. 6 ust. 1 lit. b RODO, jeśli wiadomość dotyczy zawarcia umowy. Okres: czas prowadzenia korespondencji, a następnie okres przedawnienia ewentualnych roszczeń.</p>
+          <p><strong>Demo.</strong> Dane: dane podane w wiadomości oraz materiał lub link do materiału. Cel: zapoznanie się z nadesłanym materiałem i ewentualny kontakt zwrotny. Podstawa: art. 6 ust. 1 lit. f RODO. Okres: do 12 miesięcy od otrzymania, chyba że rozpocznie się współpraca – wówczas dane są przetwarzane na zasadach wynikających z umowy.</p>
+          <p><strong>Dane techniczne (logi serwera).</strong> Dane: adres IP, data i godzina żądania, adres odwiedzanej strony, dane o przeglądarce i systemie. Cel: zapewnienie bezpieczeństwa i prawidłowego działania Serwisu. Podstawa: art. 6 ust. 1 lit. f RODO. Okres demonstracyjny: zgodnie z konfiguracją hostingodawcy, nie dłużej niż 30 dni.</p>
+          <p><strong>Dochodzenie lub obrona roszczeń.</strong> Podstawa: art. 6 ust. 1 lit. f RODO. Okres: do czasu przedawnienia roszczeń.</p>
+          <h2>3. Dobrowolność podania danych</h2>
+          <p>Podanie danych jest dobrowolne, ale niezbędne do udzielenia odpowiedzi na wiadomość lub rozpatrzenia Demo. Serwis nie wykorzystuje zautomatyzowanego podejmowania decyzji ani profilowania.</p>
+          <h2>4. Odbiorcy danych</h2>
+          <p>Dane mogą być powierzane lub udostępniane podmiotom wspierającym działanie Serwisu i obsługę korespondencji, w szczególności:</p>
+          <ul><li>dostawcy usług hostingowych,</li><li>dostawcy poczty elektronicznej (Google Ireland Limited – usługa Gmail),</li><li>podmiotom świadczącym usługi księgowe, prawne lub doradcze, o ile jest to potrzebne do realizacji praw i obowiązków Administratora,</li><li>organom publicznym, jeśli obowiązek taki wynika z przepisów prawa.</li></ul>
+          <p>Dostawcy mogą przetwarzać dane poza Europejskim Obszarem Gospodarczym. W takim przypadku przekazanie odbywa się z zastosowaniem mechanizmów przewidzianych w RODO, takich jak decyzja Komisji Europejskiej stwierdzająca odpowiedni stopień ochrony lub standardowe klauzule umowne.</p>
+          <h2>5. Zasoby zewnętrzne</h2>
+          <p>Serwis ładuje czcionki z usługi Google Fonts. W związku z tym przeglądarka Użytkownika łączy się z serwerami Google, co wiąże się z przekazaniem m.in. adresu IP. Odnośnik do Instagrama jedynie przenosi Użytkownika do serwisu Meta Platforms Ireland Limited, który działa według własnej polityki prywatności; dane nie są przekazywane do Instagrama, dopóki Użytkownik nie kliknie odnośnika. Podobnie działa odnośnik do Wikipedii.</p>
+          <h2>6. Twoje prawa</h2>
+          <p>Przysługuje Ci prawo do:</p>
+          <ul><li>dostępu do swoich danych oraz uzyskania ich kopii,</li><li>sprostowania danych,</li><li>usunięcia danych („prawo do bycia zapomnianym”),</li><li>ograniczenia przetwarzania,</li><li>przenoszenia danych, jeśli przetwarzanie odbywa się na podstawie zgody lub umowy,</li><li>wniesienia sprzeciwu wobec przetwarzania opartego na prawnie uzasadnionym interesie, z przyczyn związanych z Twoją szczególną sytuacją,</li><li>cofnięcia zgody w dowolnym momencie, jeżeli przetwarzanie opiera się na zgodzie (bez wpływu na zgodność z prawem przetwarzania przed jej cofnięciem).</li></ul>
+          <p>Aby skorzystać z tych praw, napisz na adres crackrecordings@buziaczek.pl. Masz również prawo wniesienia skargi do Prezesa Urzędu Ochrony Danych Osobowych (ul. Stawki 2, 00-193 Warszawa).</p>
+          <h2>7. Bezpieczeństwo danych</h2>
+          <p>Administrator stosuje środki techniczne i organizacyjne adekwatne do ryzyka naruszenia praw lub wolności osób, których dane dotyczą, w tym ogranicza dostęp do danych do osób upoważnionych.</p>
+          <h2>8. Pliki cookies</h2>
+          <p>Informacje o plikach cookies znajdują się w Polityce cookies dostępnej w Serwisie.</p>
+          <h2>9. Zmiany polityki</h2>
+          <p>Administrator może aktualizować niniejszą Politykę prywatności, w szczególności w razie zmiany przepisów lub funkcjonalności Serwisu. Aktualna wersja jest zawsze dostępna w Serwisie.</p>
+        </div>
+      </section>
+
+      <section class="page docs" data-page="cookies" hidden>
+        <aside>
+          <h1 class="display">Cookies</h1>
+          <ul class="toc">
+          <li><a href="#/regulamin">Regulamin</a></li>
+          <li><a href="#/prywatnosc">Polityka prywatności</a></li>
+          <li><a href="#/cookies">Polityka cookies</a></li>
+          </ul>
+        </aside>
+        <div class="doc scroll">
+          <h2>1. Czym są pliki cookies</h2>
+          <p>Pliki cookies to niewielkie pliki tekstowe zapisywane na urządzeniu końcowym Użytkownika podczas korzystania ze stron internetowych. Podobne działanie mają inne technologie, np. local storage. Zasady ich stosowania wynikają z art. 399 ustawy z dnia 12 lipca 2024 r. – Prawo komunikacji elektronicznej oraz z RODO, jeśli przetwarzane są dane osobowe.</p>
+          <h2>2. Jakich plików cookies używa Serwis</h2>
+          <p>Serwis Crackrecordings.pl nie wykorzystuje plików cookies analitycznych, reklamowych ani marketingowych i nie profiluje Użytkowników.</p>
+          <p>Serwis nie zapisuje własnych plików cookies na urządzeniu Użytkownika. Informacje niezbędne do prawidłowego i bezpiecznego działania infrastruktury (np. zabezpieczenia przed nadużyciami) mogą być zapisywane przez hostingodawcę. Takie informacje są niezbędne do świadczenia usługi żądanej przez Użytkownika i nie wymagają zgody.</p>
+          <p>Obecnie nie ma listy cookies wymagających zgody. Jeśli w przyszłości w Serwisie pojawią się narzędzia analityczne lub marketingowe, przed ich uruchomieniem zostanie wyświetlony mechanizm zgody, a niniejsza polityka zostanie zaktualizowana.</p>
+          <h2>3. Zasoby zewnętrzne</h2>
+          <p>Serwis wczytuje czcionki z usługi Google Fonts (Google Ireland Limited). Pobranie czcionek wymaga połączenia przeglądarki z serwerami Google, co wiąże się z przekazaniem adresu IP. Szczegóły opisuje Polityka prywatności.</p>
+          <p>Po kliknięciu odnośników do serwisów zewnętrznych (Instagram, Wikipedia) Użytkownik opuszcza Serwis, a zapisywanie cookies odbywa się na zasadach ustalonych przez ich operatorów.</p>
+          <h2>4. Jak zarządzać cookies</h2>
+          <p>Użytkownik może w każdej chwili usunąć zapisane pliki cookies lub zablokować ich zapisywanie w ustawieniach przeglądarki internetowej. Instrukcje znajdziesz w pomocy przeglądarki:</p>
+          <ul><li>Google Chrome: Ustawienia → Prywatność i bezpieczeństwo → Pliki cookie i inne dane witryn,</li><li>Mozilla Firefox: Ustawienia → Prywatność i bezpieczeństwo → Ciasteczka i dane stron,</li><li>Safari: Ustawienia → Prywatność → Zarządzaj danymi witryn,</li><li>Microsoft Edge: Ustawienia → Pliki cookie i uprawnienia witryny.</li></ul>
+          <p>Wyłączenie niektórych plików cookies może ograniczyć działanie części funkcji stron internetowych.</p>
+          <h2>5. Kontakt</h2>
+          <p>Pytania dotyczące plików cookies możesz kierować na adres crackrecordings@buziaczek.pl.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>© <span id="year">2026</span> <span id="scream">Crack Recordings</span>, a division of <a class="ul" href="https://www.sliska.pl/smg/" target="_blank" rel="noopener">Śliska Music Group</a>.</span>
+      <span class="legal">
+        <a href="#/regulamin">Regulamin</a>
+        <a href="#/prywatnosc">Prywatność</a>
+        <a href="#/cookies">Cookies</a>
+      </span>
+    </footer>
+  </div>
+
+  <div class="lightbox" id="lightbox" hidden><img alt=""></div>
+  <div class="screamer" id="screamer" hidden></div>
+
+  <script>
+const VIDEO = "copy_CE6FCBBB-F94E-4B06-A37F-DE2E3BFCB85C.mp4";
+const SCREAMERS = {
+  logo: { video: "copy_6DDF36DE-022E-4099-8414-0B06C1A2C307.mp4", audio: "copy_6DDF36DE-022E-4099-8414-0B06C1A2C307.mp3" },
+  phone: { video: "v26044gc0000dbcj2qvog65hnrlfa5dg.mp4", audio: "v26044gc0000dbcj2qvog65hnrlfa5dg.mp3" },
+};
+
+const ABOUT_PHOTOS = ["Gemini_Generated_Image_6ae3336ae3336ae3.jpg","Gemini_Generated_Image_v7hqxav7hqxav7hq.jpg","CrackRecordings Headquarters at Dusk.png"];
+
+const ARTISTS = [
+  {
+    name: "GAENOVEFA",
+    photo: "Geniaoct.jpg",
+    link: "https://gaenovefa.crackrecordings.pl",   // <- TUTAJ wklej adres strony tego artysty
+  },
+  {
+    name: "Marika Dupodajka",
+    photo: "marikadupodajka.png",
+    link: "https://marikadupodajka.crackrecordings.pl",   // <- TUTAJ wklej adres strony tego artysty
+  },
+  {
+    name: "A.P.",
+    photo: "Ap26.jpg",
+    link: "",   // <- TUTAJ wklej adres strony tego artysty
+  },
+  {
+    name: "Daniella Stoipała",
+    photo: "danielkanew.jpg",
+    link: "https://daniellastoipala.crackrecordings.pl",   // <- TUTAJ wklej adres strony tego artysty
+  },
+  {
+    name: "Shemrel",
+    photo: "shemrel.jpg",
+    link: "https://shemrel.crackrecordings.pl",   // <- TUTAJ wklej adres strony tego artysty
+  },
+  {
+    name: "Erona Queen",
+    photo: "eronaqueen.jpg",
+    link: "https://eronaqueen.crackrecordings.pl",   // <- TUTAJ wklej adres strony tego artysty
+  },
+  {
+    name: "Gejowi Geje Gejozy",
+    photo: "gejowigejegejozy.jpg",
+    link: "https://ggg.crackrecordings.pl",   // <- TUTAJ wklej adres strony tego artysty
+  },
+  {
+    name: "Lejdi Luna",
+    photo: "lejdiluna.jpg",
+    link: "",   // <- TUTAJ wklej adres strony tego artysty
+  },
+  {
+    name: "Lil Vexx",
+    photo: "lilvexx.jpg",
+    link: "https://lilvexx.crackrecordings.pl",   // <- TUTAJ wklej adres strony tego artysty
+  },
+  {
+    name: "Playgirlz",
+    photo: "playgirls.jpg",
+    link: "",   // <- TUTAJ wklej adres strony tego artysty
+  },
+  {
+    name: "Żaneta Pocisk",
+    photo: "zanetapocisk.jpg",
+    link: "https://zanetapocisk.crackrecordings.pl",   // <- TUTAJ wklej adres strony tego artysty
+  },
+  {
+    name: "Monisia Szalona",
+    photo: "szalonamonisia.jpg",
+    link: "https://monisiaszalona.crackrecordings.pl",   // <- TUTAJ wklej adres strony tego artysty
+  },
+  {
+    name: "Łysa Szprotka",
+    photo: "lysaszprotka.jpg",
+    link: "https://lysaszprotka.crackrecordings.pl",   // <- TUTAJ wklej adres strony tego artysty
+  },
+];
+
+const PRODUCTS = [
+  {
+    category: "Vinyl",
+    name: "reputation (deluxe) by GAENOVEFA - limited 2LP",
+    price: "350 PLN",
+    photo: "reputationdeluxevinyl.png",
+    inStock: false,
+    desc: "Album reputation w wersji deluxe od GAENOVEFY na limitowanym ciemno-turkusowym winylu.\n\nLista utworów:\n\nSide A:\n\n1. spluw@ (remix)\n2. reputation\n3. gangbang (featuring Fiona Fikuśna)\n4. latex\n\nSide B:\n\n5.fuck like this\n6. kult dicka (featuring Erona Queen)\n7. slut (featuring Suzie Dealdough)\n8. headshot (featuring Daniella Stoipała)\n\nSide C:\n\n9. kinky (featuring Lucyna Kredka)\n10. virgin\n11. reloaded (featuring Lil Vexx)\n12. american wh*re\n\nSide D:\n\n13. paris hilton\n14. lxve (fucking this life)\n15. hyperpuss\n16. świątynie dicka (featuring Gejowi Geje Gejozy and Erona Queen)\n\nWysyłka: TBA",
+  },
+  {
+    category: "Vinyl",
+    name: "GAENOVEFA'S WORLD (1st Anniversary Edition; Crack Recordings reissue) by GAENOVEFA — limited 1LP",
+    price: "270 PLN",
+    photo: "gaenovefaworldlimitedvinyl.png",
+    inStock: false,
+    desc: "Album GAENOVEFA'S WORLD w wersji limitowanej (1st Anniversary Edition; Crack Recordings reissue) na różowym winylu.\n\nLista utworów:\n\nSide A:\n1. BAD GIRL\n2. FLORENCJA\n3. SEKS, ĆPANIE I RUCHANIE\n4. S.U.N.I.A.\n5. TWERKING IN A CLUB\n5. HIV (Zjazd / OG VERSION)\n7. JEBANA KURWA\n\nSide B:\n\n8.GAENOVEFA WORLD\n9. INTERLUDE - Dobra Bania\n10. ZACHÓD SŁOŃCA (Seks w Aucie)\n11. SEKS, RUCHANIE, ĆPANIE (Extended Mix)\n12. ULICA DZIWKARSKA\n13. ŻYLETA\n14. TV / ŻYCIE DZIWKI - Alter Ver (Special Track)\n\nWysyłka: TBA",
+  },
+  {
+    category: "Vinyl",
+    name: "sensitive issue by Marika Dupodajka — limited 1LP",
+    price: "199 PLN",
+    photo: "sensitive issue vinyl.png",
+    inStock: false,
+    desc: "Mixtape sensitive issue od Mariki Dupodajki na limitowanym metalowo-różowym winylu.\n\nLista utworów:\n\nSide A:\n1. kieliszek\n2. julia von stein\n3. boli?\n4. ameba pierdolona\n\nSide B:\n\n5. kuciapięta\n6.punk doesnt exist\n7. electro ruchadło\n\nWysyłka: TBA",
+  },
+  {
+    category: "Vinyl",
+    name: "AMERICA'S NEXT SUPERMODEL (deluxe) by GAENOVEFA — limited 2LP",
+    price: "300 PLN",
+    photo: "ansvinyl.png",
+    inStock: false,
+    desc: "Piąty album AMERICA'S NEXT SUPERMODEL od GAENOVEFY na limitowanym winylu.\n\nLista utworów:\n\nSide A:\n\n1. Liposukcja\n2. Tracksuit\n3. Menstruacja (ft. Lucyna Kredka)\n4. Detoks (okradłam monopolowy) (ft. loretta szmatożerna)\n\nSide B:\n\n5. Wypadek (interlude)\n6. Petersburg 97.08 - Album Mix\n7. Crackhead (ft. Lucyna Kredka)\n8. Lipgloss\n\nSide C:\n\n9. Kurwier\n10. Gaynovefa II\nKwas\n\nSide D:\n\n12. Swingerka\n13.Future Milf\n14. America's Next Supermodel\n15. LAX\n\nWysyłka: TBA",
+  },
+  {
+    category: "Vinyl",
+    name: "PlasticPopstarMeltdown — standard 1LP",
+    price: "199 PLN",
+    photo: "shemrelppmvinyl.png",
+    inStock: false,
+    desc: "Album PlasticPopstarMeltdown od Shemrel na standardowym czarnym winylu.\n\nLista utworów:\n\nSide A:\n\n1. PlasticPopstarMeltdown\n2. Światła, Kamera...\n3. MY ADDICTION\n4. DRAG RACE (ft. Klaudia Spermosnusik)\n5.SMS\n\nSide B:\n\n6. Adorator (ft. Marika Dupodajka)\n7. Flash Me\n8. DRAG RACE (ft. Klaudia Spermosnusik) (erotic ver.)\n9. DLA CIEBIE\n10. Adorator - gaenovefa & a.p. remix\n\nWysyłka: TBA",
+  },
+  {
+    category: "Other",
+    name: "DILDO XXXL GAENOVEFA AMERICA’S NEXT SUPERMODEL GUMOWE JEBADŁO SUPER DOZNANIA STYMULACYJNE NASIENIE GRATIS",
+    price: "45 PLN",
+    photo: "ansdildo.png",
+    inStock: false,
+    desc: "Ogromne dildo z grafiką piątego albumu GAENOVEFY uwolni nieznane dotychczas doznania sekualne, wraz z wbudowanym wibratorem twoja cipka - czy to męska, czy to damska - otworzy trzecie oko. Prącie jest odlewem męża GAENOVEFY - Dave’a Williams.\n\nWysyłka: TBA",
+  },
+  {
+    category: "Other",
+    name: "FLAGA Z MARIKĄ DUPODAJKĄ NA TLE RÓŻOWEGO USA",
+    price: "35 PLN",
+    photo: "flagamarikadupodajkausa.png",
+    inStock: false,
+    desc: "Flaga (np. na ściane, jako szalik) z Mariką Dupodajką na tle różowej flagi The United States of America (USA), also known as the United States (U.S.) or America.\n\nWysyłka: TBA",
+  },
+  {
+    category: "Other",
+    name: "FLAGA Z GAENOVEFĄ NA TLE ROSJI",
+    price: "35 PLN",
+    photo: "flagagaenovefarosja.png",
+    inStock: false,
+    desc: "Flaga (np. na ściane, jako szalik) z GAENOVEFĄ na tle flagi Rosji (Российская Федерация).\n\nWysyłka: TBA",
+  },
+  {
+    category: "Other",
+    name: "BIAŁA KOSZULKA LOLANTA LUBRYKANT",
+    price: "99 PLN",
+    photo: "lolantalubrykantkoszulka.png",
+    inStock: false,
+    desc: "Biały T-SHIRT UniSex, na którym znajduje się napis Lolanta Lubrykant zapisana wielkimi literami.\n\nWysyłka: TBA",
+  },
+];
+  </script>
+  <script>
+    /* gdy zdjęcie się wczyta, zdejmij oznaczenie "brak zdjęcia" */
+    document.addEventListener('load', function (e) {
+      if (e.target.tagName !== 'IMG') return;
+      var ph = e.target.closest('.ph');
+      if (ph) ph.classList.remove('miss');
+    }, true);
+  </script>
+  <script>ARTISTS.forEach(function (a) { a.desc = ''; }); /* puste opisy, żeby app.js nie wyświetlił "undefined" */</script>
+  <script>
+    /* podstrona artysty jest wyłączona: wejście z adresu lub "wstecz" wraca na listę */
+    (function () {
+      function skip() { if (/^#\/artist\/./.test(location.hash)) location.replace('#/artist'); }
+      window.addEventListener('hashchange', skip);
+      skip();
+    })();
+  </script>
+  <script src="app.js"></script>
+  <script>
+    (function () {
+      var shop = document.querySelector('.shop');
+      var buttons = document.querySelectorAll('#view button');
+      function setView(cols) {
+        shop.classList.toggle('grid', cols !== '0');
+        if (cols !== '0') shop.style.setProperty('--cols', cols);
+        buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.cols === cols); });
+        try { localStorage.setItem('Crack-grid', cols); } catch (e) {}
+      }
+      buttons.forEach(function (b) { b.addEventListener('click', function () { setView(b.dataset.cols); }); });
+      var saved = null;
+      try { saved = localStorage.getItem('Crack-grid'); } catch (e) {}
+      setView(['0', '2', '3', '4'].indexOf(saved) > -1 ? saved : '3');
+    })();
+  </script>
+  <script>
+    /* Klik w artystę przenosi na adres z pola "link" (tablica ARTISTS).
+       Gdy pole jest puste, klik nic nie robi. */
+    document.addEventListener('click', function (e) {
+      var el = e.target.closest('#names a, #peek');
+      if (!el) return;
+      var label = (el.id === 'peek' ? el.querySelector('span') : el).textContent.trim();
+      var artist = ARTISTS.find(function (a) { return a.name === label; });
+      e.preventDefault();
+      e.stopPropagation();
+      if (!artist || !artist.link) return;
+      window.location.href = artist.link;
+    }, true);
+  </script>
+</body>
+</html>
